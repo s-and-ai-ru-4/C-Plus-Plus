@@ -33,9 +33,10 @@
  * @author [Nitin Sharma](https://github.com/foo290)
  * */
 
-#include <cassert>   ///  for assert
-#include <iostream>  ///  for IO Operations
-#include <vector>    ///  for std::vector
+#include <algorithm>  ///  for std::is_sorted
+#include <cassert>    ///  for assert
+#include <iostream>   ///  for IO Operations
+#include <vector>     ///  for std::vector
 
 /**
  * @namespace operations_on_datastructures
@@ -51,7 +52,11 @@ namespace operations_on_datastructures {
 namespace inorder_traversal_of_bst {
 
 /**
- * @brief A Node structure representing a single node in BST
+ * @brief A Node structure representing a single node in BST.
+ * @details Protected invariants: inorder traversal yields sorted keys, and
+ * `left`/`right` child links remain intact across `getInorderSuccessor` queries
+ * (including Case 1 `findMinNode(current->right)` at root and Case 2 ancestor
+ * walk at leaves).
  */
 class Node {
  public:
@@ -246,6 +251,7 @@ class TestCases {
         testCase_1();
         testCase_2();
         testCase_3();
+        testCase_4();
 
         log("Test Cases over!");
         std::cout << std::endl;
@@ -377,6 +383,86 @@ class TestCases {
 
         log("[PASS] : TEST CASE 3 PASS!");
         log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+    }
+
+    /**
+     * @brief Focused regression on balanced BST {4,2,6,1,3,5,7} testing root
+     * successor (Case 1: 4 -> 5), leaf successors (Case 2: 1->2, 3->4, 5->6,
+     * 7->nullptr), sorted inorder traversal, and intact child links.
+     * @returns void
+     */
+    void testCase_4() {
+        using operations_on_datastructures::inorder_traversal_of_bst::Node;
+        using operations_on_datastructures::inorder_traversal_of_bst::makeBST;
+        using operations_on_datastructures::inorder_traversal_of_bst::
+            getInorderSuccessor;
+        using operations_on_datastructures::inorder_traversal_of_bst::
+            deallocate;
+
+        Node *root = nullptr;
+        const std::vector<int64_t> keys{4, 2, 6, 1, 3, 5, 7};
+        root = makeBST(root, keys);
+
+        auto collect_inorder = [](auto &self, Node *n,
+                                  std::vector<int64_t> &out) -> void {
+            if (n == nullptr) {
+                return;
+            }
+            self(self, n->left, out);
+            out.push_back(n->data);
+            self(self, n->right, out);
+        };
+
+        auto verify_links = [root]() {
+            assert(root != nullptr && root->data == 4);
+            assert(root->left != nullptr && root->left->data == 2);
+            assert(root->right != nullptr && root->right->data == 6);
+            assert(root->left->left != nullptr &&
+                   root->left->left->data == 1);
+            assert(root->left->right != nullptr &&
+                   root->left->right->data == 3);
+            assert(root->right->left != nullptr &&
+                   root->right->left->data == 5);
+            assert(root->right->right != nullptr &&
+                   root->right->right->data == 7);
+            assert(root->left->left->left == nullptr &&
+                   root->left->left->right == nullptr);
+            assert(root->left->right->left == nullptr &&
+                   root->left->right->right == nullptr);
+            assert(root->right->left->left == nullptr &&
+                   root->right->left->right == nullptr);
+            assert(root->right->right->left == nullptr &&
+                   root->right->right->right == nullptr);
+        };
+
+        verify_links();
+        std::vector<int64_t> inorder;
+        collect_inorder(collect_inorder, root, inorder);
+        assert(std::is_sorted(inorder.begin(), inorder.end()));
+        assert((inorder == std::vector<int64_t>{1, 2, 3, 4, 5, 6, 7}));
+
+        // Root (Case 1: right subtree exists -> leftmost node of right subtree)
+        Node *succ4 = getInorderSuccessor(root, 4);
+        assert(succ4 != nullptr && succ4->data == 5);
+
+        // Leaves (Case 2: no right subtree -> ancestor walk / nullptr for max)
+        Node *succ1 = getInorderSuccessor(root, 1);
+        assert(succ1 != nullptr && succ1->data == 2);
+        Node *succ3 = getInorderSuccessor(root, 3);
+        assert(succ3 != nullptr && succ3->data == 4);
+        Node *succ5 = getInorderSuccessor(root, 5);
+        assert(succ5 != nullptr && succ5->data == 6);
+        Node *succ7 = getInorderSuccessor(root, 7);
+        assert(succ7 == nullptr);
+
+        // Child links and inorder traversal remain valid after queries
+        verify_links();
+        inorder.clear();
+        collect_inorder(collect_inorder, root, inorder);
+        assert(std::is_sorted(inorder.begin(), inorder.end()));
+
+        deallocate(root);
+        log("[PASS] : TEST CASE 4 PASS!");
     }
 };
 
