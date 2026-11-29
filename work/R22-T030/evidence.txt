@@ -1,0 +1,25 @@
+R22-T030 evidence: maxKnapsackValue (dynamic_programming/0_1_knapsack.cpp)
+
+Tool versions:
+  python 3.14.8 on macOS-27.2.1-arm64-arm-64bit-Mach-O
+  Apple clang version 21.0.0 (clang-2100.4.1.1)
+  cmake: not installed (used CMakeLists.txt flags)
+
+Inputs, expected (brute force) vs actual (binary output):
+  Test 1: capacity=50 weights=[10, 20, 30] values=[60, 100, 120] expected=220 actual=220 OK
+  Test 2: capacity=25 weights=[24, 10, 10, 7] values=[24, 18, 18, 10] expected=36 actual=36 OK
+  Test 3: capacity=30 weights=[10, 20, 30] values=[60, 100, 120] expected=160 actual=160 OK
+
+Assertions in source: 6
+Original exit code: 0
+Mutant: 'int profit2 = maxValue[i - 1][j];' -> 'int profit2 = maxValue[i - 1][j - 1];'
+Mutant exit code: -6
+Mutant stderr: Assertion failed: (max_value3 == expected_max_value3), function test, file 0_1_knapsack_mutant.cpp, line 131.
+
+Commands run:
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla ./dynamic_programming/0_1_knapsack.cpp -o <tmp>/0_1_knapsack
+  $ <tmp>/0_1_knapsack
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla <tmp>/0_1_knapsack_mutant.cpp -o <tmp>/0_1_knapsack_mutant
+  $ <tmp>/0_1_knapsack_mutant
+
+RESULT: PASS

@@ -117,6 +117,28 @@ static void test() {
     assert(max_value2 == expected_max_value2);
     std::cout << "Maximum Knapsack value with " << n2 << " items is "
               << max_value2 << std::endl;
+
+    // Test 3: Test 1's items with capacity 30. Subsets that fit: {} = 0,
+    // {10} = 60, {20} = 100, {30} = 120, {10, 20} = 160, so the answer is 160.
+    // It catches a "not picking" branch that reads maxValue[i - 1][j - 1]
+    // instead of maxValue[i - 1][j] (that bug returns 120 here).
+    const int capacity3 = 30;                     // capacity of carrying bag
+    std::array<int, n1> weight3 = {10, 20, 30};   // weight of each item
+    std::array<int, n1> value3 = {60, 100, 120};  // value of each item
+    const int max_value3 = dynamic_programming::knapsack::maxKnapsackValue(
+        capacity3, weight3, value3);
+    const int expected_max_value3 = 160;
+    assert(max_value3 == expected_max_value3);
+    // inputs are passed by const reference, so they must be unchanged
+    assert(weight3 == (std::array<int, n1>{10, 20, 30}));
+    assert(value3 == (std::array<int, n1>{60, 100, 120}));
+    // a fresh, equivalent input must give the same result
+    const std::array<int, n1> weight3_fresh = {10, 20, 30};
+    const std::array<int, n1> value3_fresh = {60, 100, 120};
+    assert(dynamic_programming::knapsack::maxKnapsackValue(
+               capacity3, weight3_fresh, value3_fresh) == expected_max_value3);
+    std::cout << "Maximum Knapsack value with " << n1 << " items is "
+              << max_value3 << std::endl;
 }
 
 /**
