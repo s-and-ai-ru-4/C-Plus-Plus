@@ -1,0 +1,57 @@
+R22-T033 evidence: imod() in math/modular_inverse_simple.cpp
+
+Tool versions:
+  python 3.14.8 on macOS-27.2.1-arm64-arm-64bit-Mach-O
+  Apple clang version 21.0.0 (clang-2100.4.1.1)
+  cmake: /opt/homebrew/bin/cmake
+
+Contract: imod(x, y) returns r with x * r = 1 (mod y). Inputs are passed
+by value (no mutation). Supported: x >= 1, y >= 2, gcd(x, y) = 1.
+Oracle: brute-force search over r in [0, y), checked against pow(x, -1, y).
+
+Anchors and neighbour (expected from oracle):
+  imod(3, 11) == 4
+  imod(3, 26) == 9
+  imod(7, 26) == 15
+  imod(3, 10) == 7
+
+1. Native assertions: exit 0; table cases run: 21
+  imod(1, 2): expected=1 actual=1 OK
+  imod(1, 3): expected=1 actual=1 OK
+  imod(2, 3): expected=2 actual=2 OK
+  imod(1, 4): expected=1 actual=1 OK
+  imod(3, 4): expected=3 actual=3 OK
+  imod(1, 5): expected=1 actual=1 OK
+  imod(2, 5): expected=3 actual=3 OK
+  imod(3, 5): expected=2 actual=2 OK
+  imod(4, 5): expected=4 actual=4 OK
+  imod(1, 6): expected=1 actual=1 OK
+  imod(5, 6): expected=5 actual=5 OK
+  imod(1, 7): expected=1 actual=1 OK
+  imod(2, 7): expected=4 actual=4 OK
+  imod(3, 7): expected=5 actual=5 OK
+  imod(4, 7): expected=2 actual=2 OK
+  imod(5, 7): expected=3 actual=3 OK
+  imod(6, 7): expected=6 actual=6 OK
+  imod(1, 8): expected=1 actual=1 OK
+  imod(3, 8): expected=3 actual=3 OK
+  imod(5, 8): expected=5 actual=5 OK
+  imod(7, 8): expected=7 actual=7 OK
+
+2. Driver sweep, coprime 1 <= x < y <= 40: 489 inputs, 0 mismatches
+
+3. Documented mismatch (outside supported domain, not a failure):
+  imod(1, 1) = 1; canonical value in [0, y) is 0 (every number is an inverse mod 1)
+  imod(2, 1) = 1; canonical value in [0, y) is 0 (every number is an inverse mod 1)
+  imod(3, 1) = 1; canonical value in [0, y) is 0 (every number is an inverse mod 1)
+  Minimal case: imod(1, 1) returns 1, canonical 0. Documented in the
+  source; behaviour left unchanged.
+
+Commands run:
+  $ cmake -B <tmp>/build -S .
+  $ cmake --build <tmp>/build --target modular_inverse_simple
+  $ <tmp>/build/math/modular_inverse_simple
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla -I . <tmp>/driver.cpp -o <tmp>/driver
+  $ <tmp>/driver
+
+RESULT: PASS
