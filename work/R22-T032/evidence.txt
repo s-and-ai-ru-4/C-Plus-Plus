@@ -1,0 +1,47 @@
+R22-T032 evidence: show() in others/tower_of_hanoi.cpp
+
+Tool versions:
+  python 3.14.8 on macOS-27.2.1-arm64-arm-64bit-Mach-O
+  Apple clang version 21.0.0 (clang-2100.4.1.1)
+  cmake: /opt/homebrew/bin/cmake
+
+Boundary table (source contract):
+  line  17: each tower holds at most 10 discs, so 0 <= top <= 10   [int values[10];]
+  line  19: top is the number of discs in the tower   [int top;]
+  line  33: show takes F, T, U and cannot change them (const)   [void show(const struct tower *const F]
+  line  36: F must be valid; reads F->values[0..top-1]   [i < F->top]
+  line  40: U must be valid; reads U->values[0..top-1]   [i < U->top]
+  line  44: T must be valid; reads T->values[0..top-1]   [i < T->top]
+
+Unsupported (documented, not executed, no rejection added):
+  top > 10: reads past the end of values[] (undefined behaviour) - not run
+  top < 0: not a valid tower state - not run
+  null tower pointer: dereferenced by the loops - not run
+
+Cases: input -> expected (independent) vs actual (binary):
+  all_empty [valid boundary (top == 0, smallest valid input)]
+    show(F=[], T=[], U=[])
+    expected: \n\n\tF : \n\tU : \n\tT : 
+    actual:   \n\n\tF : \n\tU : \n\tT :   OK
+  one_disc [valid interior, next to lower boundary (top == 1)]
+    show(F=[1], T=[], U=[])
+    expected: \n\n\tF : 1\t\n\tU : \n\tT : 
+    actual:   \n\n\tF : 1\t\n\tU : \n\tT :   OK
+  mid_game [valid interior, ordinary input]
+    show(F=[3], T=[1], U=[2])
+    expected: \n\n\tF : 3\t\n\tU : 2\t\n\tT : 1\t
+    actual:   \n\n\tF : 3\t\n\tU : 2\t\n\tT : 1\t  OK
+  full_tower [valid boundary (top == 10)]
+    show(F=[10, 9, 8, 7, 6, 5, 4, 3, 2, 1], T=[], U=[])
+    expected: \n\n\tF : 10\t9\t8\t7\t6\t5\t4\t3\t2\t1\t\n\tU : \n\tT : 
+    actual:   \n\n\tF : 10\t9\t8\t7\t6\t5\t4\t3\t2\t1\t\n\tU : \n\tT :   OK
+
+Test cases run: 4
+Binary exit code: 0
+
+Commands run:
+  $ cmake -B <tmp>/build -S .
+  $ cmake --build <tmp>/build --target tower_of_hanoi
+  $ <tmp>/build/others/tower_of_hanoi
+
+RESULT: PASS
