@@ -1,0 +1,231 @@
+R22-T034 evidence: is_number() in others/postfix_evaluation.cpp
+
+Tool versions:
+  python 3.14.8 on macOS-27.2.1-arm64-arm-64bit-Mach-O
+  Apple clang version 21.0.0 (clang-2100.4.1.1)
+  cmake: /opt/homebrew/bin/cmake
+
+Invariant: is_number(s) == (s is non-empty and every char is '0'-'9');
+s is unchanged (const reference); a fresh copy gives the same answer.
+Domain: printable ASCII (' ' to '~'), length 0-6. Bytes above 127 are
+excluded because ::isdigit is undefined for negative char values.
+Generator: std::mt19937 seed 2026, 200 cases, every other case digits only.
+
+1. Native assertions: exit 0
+2. Property cases checked against the Python oracle: 200 (84 numbers, 116 non-numbers)
+3. Deliberately broken copies of is_number():
+  accepts hex letters (::isdigit -> ::isxdigit): exit -6, CAUGHT, failed assert(failed == false) in test_is_number_property, smallest failing case [E]
+  accepts the empty string (drops !s.empty()): exit -6, CAUGHT, failed assert(is_number("") == false) in test_is_number_examples
+
+Cases (input, expected from oracle, actual from is_number):
+  [486] expected=1 actual=1 OK
+  [r] expected=0 actual=0 OK
+  [00] expected=1 actual=1 OK
+  [h(] expected=0 actual=0 OK
+  [428] expected=1 actual=1 OK
+  [KZLTD)] expected=0 actual=0 OK
+  [038890] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [0781] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [71] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [558] expected=1 actual=1 OK
+  [)K}5@F] expected=0 actual=0 OK
+  [917] expected=1 actual=1 OK
+  [+/V] expected=0 actual=0 OK
+  [8] expected=1 actual=1 OK
+  [>ogDn] expected=0 actual=0 OK
+  [788431] expected=1 actual=1 OK
+  [RT+?yK] expected=0 actual=0 OK
+  [045866] expected=1 actual=1 OK
+  [x`] expected=0 actual=0 OK
+  [453] expected=1 actual=1 OK
+  [/.|p(] expected=0 actual=0 OK
+  [6613] expected=1 actual=1 OK
+  [MY] expected=0 actual=0 OK
+  [185] expected=1 actual=1 OK
+  []] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [U] expected=0 actual=0 OK
+  [9] expected=1 actual=1 OK
+  [fnH] expected=0 actual=0 OK
+  [9079] expected=1 actual=1 OK
+  [-tuNxO] expected=0 actual=0 OK
+  [228446] expected=1 actual=1 OK
+  [bcOymq] expected=0 actual=0 OK
+  [361] expected=1 actual=1 OK
+  [!Au50Y] expected=0 actual=0 OK
+  [8] expected=1 actual=1 OK
+  [:5@:J] expected=0 actual=0 OK
+  [05721] expected=1 actual=1 OK
+  [E] expected=0 actual=0 OK
+  [03] expected=1 actual=1 OK
+  [:] expected=0 actual=0 OK
+  [292] expected=1 actual=1 OK
+  [Cr:Am] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [=^] expected=0 actual=0 OK
+  [3971] expected=1 actual=1 OK
+  [`] expected=0 actual=0 OK
+  [2717] expected=1 actual=1 OK
+  [s%e] expected=0 actual=0 OK
+  [5] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [858724] expected=1 actual=1 OK
+  [hF] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [G] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [:t] expected=0 actual=0 OK
+  [76] expected=1 actual=1 OK
+  [|}_] expected=0 actual=0 OK
+  [5667] expected=1 actual=1 OK
+  [}[C] expected=0 actual=0 OK
+  [79039] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [=Wkt;l] expected=0 actual=0 OK
+  [733610] expected=1 actual=1 OK
+  [}FKqI+] expected=0 actual=0 OK
+  [9121] expected=1 actual=1 OK
+  [U] expected=0 actual=0 OK
+  [6] expected=1 actual=1 OK
+  [V] expected=0 actual=0 OK
+  [19826] expected=1 actual=1 OK
+  [^z] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [3] expected=1 actual=1 OK
+  [#|n\] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [9d] expected=0 actual=0 OK
+  [37] expected=1 actual=1 OK
+  [Y#(~4] expected=0 actual=0 OK
+  [4959] expected=1 actual=1 OK
+  [=7PX] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [6MV)] expected=0 actual=0 OK
+  [01] expected=1 actual=1 OK
+  [Rk44] expected=0 actual=0 OK
+  [26] expected=1 actual=1 OK
+  [b*] expected=0 actual=0 OK
+  [1547] expected=1 actual=1 OK
+  [WxKSm] expected=0 actual=0 OK
+  [36000] expected=1 actual=1 OK
+  [D] expected=0 actual=0 OK
+  [4] expected=1 actual=1 OK
+  [k] expected=0 actual=0 OK
+  [484183] expected=1 actual=1 OK
+  [$] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [?] expected=0 actual=0 OK
+  [837] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [87348] expected=1 actual=1 OK
+  [(] expected=0 actual=0 OK
+  [602257] expected=1 actual=1 OK
+  [HTmH9] expected=0 actual=0 OK
+  [48765] expected=1 actual=1 OK
+  [vPJ] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [L3lt\$] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [c e8j] expected=0 actual=0 OK
+  [30] expected=1 actual=1 OK
+  [{A:Y] expected=0 actual=0 OK
+  [8769] expected=1 actual=1 OK
+  [%]] expected=0 actual=0 OK
+  [44] expected=1 actual=1 OK
+  [JvR] expected=0 actual=0 OK
+  [961054] expected=1 actual=1 OK
+  [&.6\] expected=0 actual=0 OK
+  [27] expected=1 actual=1 OK
+  [ >-J%=] expected=0 actual=0 OK
+  [04510] expected=1 actual=1 OK
+  [4.Z&g] expected=0 actual=0 OK
+  [911] expected=1 actual=1 OK
+  [U] expected=0 actual=0 OK
+  [136958] expected=1 actual=1 OK
+  [cv"9W] expected=0 actual=0 OK
+  [304] expected=1 actual=1 OK
+  [:d83&s] expected=0 actual=0 OK
+  [11511] expected=1 actual=1 OK
+  [\fy7_] expected=0 actual=0 OK
+  [94] expected=1 actual=1 OK
+  [T'wd(] expected=0 actual=0 OK
+  [544824] expected=1 actual=1 OK
+  [g] expected=0 actual=0 OK
+  [63] expected=1 actual=1 OK
+  [g0W7] expected=0 actual=0 OK
+  [28] expected=1 actual=1 OK
+  [I_}VI] expected=0 actual=0 OK
+  [47] expected=1 actual=1 OK
+  [p] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [_] expected=0 actual=0 OK
+  [286398] expected=1 actual=1 OK
+  [MRR7Vs] expected=0 actual=0 OK
+  [536729] expected=1 actual=1 OK
+  [,r)] expected=0 actual=0 OK
+  [2] expected=1 actual=1 OK
+  [M=Nx:j] expected=0 actual=0 OK
+  [8573] expected=1 actual=1 OK
+  []7P!}b] expected=0 actual=0 OK
+  [5149] expected=1 actual=1 OK
+  [G"fA)#] expected=0 actual=0 OK
+  [96] expected=1 actual=1 OK
+  [ t%>|5] expected=0 actual=0 OK
+  [96347] expected=1 actual=1 OK
+  [C] expected=0 actual=0 OK
+  [1287] expected=1 actual=1 OK
+  [Y~m] expected=0 actual=0 OK
+  [56065] expected=1 actual=1 OK
+  [H(x6)#] expected=0 actual=0 OK
+  [4553] expected=1 actual=1 OK
+  [SC] expected=0 actual=0 OK
+  [33024] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [00493] expected=1 actual=1 OK
+  [_y:6&j] expected=0 actual=0 OK
+  [750] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [048] expected=1 actual=1 OK
+  [|hp] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [".L[M] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [@] expected=0 actual=0 OK
+  [3] expected=1 actual=1 OK
+  [@] expected=0 actual=0 OK
+  [108627] expected=1 actual=1 OK
+  [KgX] expected=0 actual=0 OK
+  [1542] expected=1 actual=1 OK
+  [SI] expected=0 actual=0 OK
+  [6350] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [446] expected=1 actual=1 OK
+  [PdhP%F] expected=0 actual=0 OK
+  [904288] expected=1 actual=1 OK
+  [F5iqL] expected=0 actual=0 OK
+  [8824] expected=1 actual=1 OK
+  [Bo8|f] expected=0 actual=0 OK
+  [34554] expected=1 actual=1 OK
+  [] expected=0 actual=0 OK
+  [] expected=0 actual=0 OK
+  [vF2`p6] expected=0 actual=0 OK
+  [691997] expected=1 actual=1 OK
+  [~<+R/<] expected=0 actual=0 OK
+
+Commands run:
+  $ cmake -B <tmp>/build -S .
+  $ cmake --build <tmp>/build --target postfix_evaluation
+  $ <tmp>/build/others/postfix_evaluation
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla <tmp>/mutant0.cpp -o <tmp>/mutant0
+  $ <tmp>/mutant0
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla <tmp>/mutant1.cpp -o <tmp>/mutant1
+  $ <tmp>/mutant1
+
+RESULT: PASS

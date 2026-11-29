@@ -13,7 +13,9 @@
  */
 #include <algorithm>  // for all_of
 #include <cassert>    // for assert
+#include <cstdint>    // for uint32_t
 #include <iostream>   // for io operations
+#include <random>     // for std::mt19937
 #include <stack>      // for std::stack
 #include <string>     // for stof
 #include <vector>     // for std::vector
@@ -31,6 +33,12 @@ namespace postfix_expression {
 
 /**
  * @brief Checks if scanned string is a number
+ * @details Invariant: is_number(s) is true exactly when s is non-empty and
+ * every character is one of '0' to '9'. So "-4", "3.5", " 1" and "" are not
+ * numbers: negative and decimal literals are not supported as input tokens
+ * (postfix_evaluation() treats them as operators). s is only read.
+ * @note Only ASCII input is supported: ::isdigit is undefined for negative
+ * char values (bytes above 127 where char is signed).
  * @param s scanned string
  * @returns bool boolean value if string is number
  */
@@ -196,6 +204,95 @@ static void test_too_many_operands() {
 }
 
 /**
+ * @brief Neighbour of test_function_1 with 9 replaced by 8, so the answer is
+ * 2 + 3 * 1 - 8 = -3
+ * @returns none
+ */
+static void test_function_1_neighbour() {
+    std::vector<std::string> input = {"2", "3", "1", "*", "+", "8", "-"};
+    float answer = others::postfix_expression::postfix_evaluation(input);
+
+    assert(answer == -3);
+}
+
+/**
+ * @brief Readable examples of the is_number() invariant
+ * @returns none
+ */
+static void test_is_number_examples() {
+    using others::postfix_expression::is_number;
+    assert(is_number("0") == true);
+    assert(is_number("7") == true);
+    assert(is_number("757") == true);  // digits of an anchor answer
+    assert(is_number("-4") == false);  // answer -4 can't be an input token
+    assert(is_number("") == false);
+    assert(is_number("3.5") == false);
+    assert(is_number(" 1") == false);
+    assert(is_number("+") == false);
+}
+
+/**
+ * @brief Independent oracle for is_number(): non-empty and every character
+ * is between '0' and '9'
+ * @param s string to check
+ * @returns true if s is a non-empty string of ASCII digits
+ */
+static bool only_ascii_digits(const std::string &s) {
+    if (s.empty()) {
+        return false;
+    }
+    for (char c : s) {
+        if (c < '0' || c > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief Property test for is_number(): 200 strings from a fixed seed
+ * (length 0 to 6, printable ASCII only, every other one built from digits
+ * only). For each one is_number(s) must equal only_ascii_digits(s), s must
+ * be unchanged and a fresh copy must give the same answer. On failure the
+ * shortest failing string is printed.
+ * @returns none
+ */
+static void test_is_number_property() {
+    using others::postfix_expression::is_number;
+    std::mt19937 rng(2026);  // fixed seed: the same cases on every run
+    const std::string digits = "0123456789";
+    int numbers = 0;
+    bool failed = false;
+    std::string smallest_failure;
+    for (int i = 0; i < 200; ++i) {
+        std::string s;
+        const uint32_t length = rng() % 7;
+        for (uint32_t k = 0; k < length; ++k) {
+            // printable ASCII ' ' to '~' only: ::isdigit is undefined above 127
+            s += i % 2 == 0 ? digits[rng() % 10]
+                            : static_cast<char>(' ' + rng() % 95);
+        }
+        const std::string before = s;
+        const bool result = is_number(s);
+        std::cout << "case [" << s << "] -> " << result << "\n";
+        const bool ok = result == only_ascii_digits(s) && s == before &&
+                        is_number(std::string(before)) == result;
+        if (!ok && (!failed || s.size() < smallest_failure.size())) {
+            smallest_failure = s;
+        }
+        failed = failed || !ok;
+        numbers += result;
+    }
+    std::cout << "is_number property: 200 cases, " << numbers << " numbers"
+              << std::endl;
+    if (failed) {
+        std::cout << "smallest failing case: [" << smallest_failure << "]"
+                  << std::endl;
+    }
+    assert(failed == false);
+}
+
+/**
  * @brief Main function
  * @returns 0 on exit
  */
@@ -207,6 +304,9 @@ int main() {
     test_not_enough_operands();
     test_not_enough_operands_empty_input();
     test_too_many_operands();
+    test_function_1_neighbour();
+    test_is_number_examples();
+    test_is_number_property();
 
     std::cout << "\nTest implementations passed!\n";
 
