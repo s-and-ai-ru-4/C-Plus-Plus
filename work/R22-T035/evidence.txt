@@ -1,0 +1,42 @@
+R22-T035 evidence: _random() in machine_learning/kohonen_som_topology.cpp
+
+Tool versions:
+  python 3.14.8 on macOS-27.2.1-arm64-arm-64bit-Mach-O
+  Apple clang version 21.0.0 (clang-2100.4.1.1)
+  cmake: /opt/homebrew/bin/cmake
+
+Observable dependencies of _random():
+  - std::rand() global state (and, through main(), std::time for the seed)
+  - no network, no user account, no GUI, no files used by _random() itself
+  - (main()'s SOM tests write CSV files, so the binary runs in a temp folder)
+
+Preconditions and dependencies (source lines):
+  line  50: a is the lower limit   [\param[in] a lower limit]
+  line  51: b is the upper limit (a <= b; a == b is the smallest valid input)   [\param[in] b upper limit]
+  line  61: only r % 100 is used, so r must be >= 0 and k = r % 100 is 0..99   [return ((b - a) * (r % 100) / 100.f) + a;]
+  line  60: no rand_fn -> std::rand(), so existing two-argument callers are unchanged   [const int r = rand_fn ? rand_fn() : std::rand();]
+  line 678: dependency: global std::rand() state seeded from the clock   [std::srand(std::time(nullptr));]
+  line 675: tests run before that clock-based seed   [test_random();  // run before]
+
+1. Native binary (CMake build, run in temp folder): exit 0
+   Smallest valid input: _random(0, 0) == 0 and _random(5, 5) == 5 (asserted)
+   Ordinary input with std::srand(1), run twice and after another input: -8.6 each time (asserted equal)
+   Injected cases (literal inputs, hand-calculated outputs): 6
+  _random(0, 0, r=99): expected=0 actual=0 OK
+  _random(-10, 10, r=25): expected=-5 actual=-5 OK
+  _random(-10, 10, r=125): expected=-5 actual=-5 OK
+  _random(-10, 10, r=0): expected=-10 actual=-10 OK
+  _random(-10, 10, r=99): expected=9.8 actual=9.8 OK
+  _random(0, 1, r=99): expected=0.99 actual=0.99 OK
+   Injected source leaves the std::rand() sequence untouched (asserted)
+
+2. Default path (no rand_fn) vs original formula, seeds 1-5, 4 ranges: 1000/1000 identical
+
+Commands run:
+  $ cmake -B <tmp>/build -S .
+  $ cmake --build <tmp>/build --target kohonen_som_topology
+  $ <tmp>/build/machine_learning/kohonen_som_topology
+  $ /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla -w -I . <tmp>/driver.cpp -o <tmp>/driver
+  $ <tmp>/driver
+
+RESULT: PASS

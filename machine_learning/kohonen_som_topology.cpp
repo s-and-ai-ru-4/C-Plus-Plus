@@ -26,6 +26,7 @@
 #define _USE_MATH_DEFINES  //< required for MS Visual C++
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
@@ -48,10 +49,16 @@
  *
  * \param[in] a lower limit
  * \param[in] b upper limit
- * \returns random number in the range \f$[a,b]\f$
+ * \param[in] rand_fn source of random integers (must return values >= 0).
+ * Defaults to `nullptr`, which uses `std::rand()` as before; tests pass a
+ * fixed source so the result does not depend on global state.
+ * \returns random number in the range \f$[a,b]\f$; it is
+ * \f$a + (b - a) \cdot k / 100\f$ for a whole number \f$0 \le k \le 99\f$, so
+ * `b` itself is never returned when `a < b`
  */
-double _random(double a, double b) {
-    return ((b - a) * (std::rand() % 100) / 100.f) + a;
+double _random(double a, double b, int (*rand_fn)() = nullptr) {
+    const int r = rand_fn ? rand_fn() : std::rand();
+    return ((b - a) * (r % 100) / 100.f) + a;
 }
 
 /**
@@ -578,6 +585,85 @@ double get_clock_diff(clock_t start_t, clock_t end_t) {
     return static_cast<double>(end_t - start_t) / CLOCKS_PER_SEC;
 }
 
+/**
+ * @brief Repeatability tests for _random(). std::rand() is global state, so
+ * every run of the ordinary input starts from the same std::srand() seed.
+ * @returns none
+ */
+void test_random() {
+    // smallest valid input: a == b, so (b - a) is 0 and the result is a,
+    // whatever std::rand() returns
+    assert(_random(0, 0) == 0);
+    assert(_random(5, 5) == 5);
+
+    // ordinary input, as used by test1(): _random(-10, 10)
+    std::srand(1);
+    const double first = _random(-10, 10);
+    std::srand(1);  // fresh state: same seed again
+    const double second = _random(-10, 10);
+    std::srand(1);
+    _random(0, 1);  // another valid input first...
+    std::srand(1);  // ...then a fresh state again
+    const double after_other = _random(-10, 10);
+    assert(second == first);
+    assert(after_other == first);
+    // the result is -10 + 0.2 * k for a whole number k from 0 to 99
+    const double k = (first + 10) / 0.2;
+    assert(k >= 0 && k <= 99 + 1e-9 && std::abs(k - std::round(k)) < 1e-9);
+    std::cout << "_random(-10, 10) after srand(1) = " << first << "\n";
+}
+
+/** @brief fixed random source for tests: always 0 */
+static int fixed_0() { return 0; }
+/** @brief fixed random source for tests: always 25 */
+static int fixed_25() { return 25; }
+/** @brief fixed random source for tests: always 99 */
+static int fixed_99() { return 99; }
+/** @brief fixed random source for tests: always 125 (125 % 100 == 25) */
+static int fixed_125() { return 125; }
+
+/**
+ * @brief Tests for _random() with an injected random source: literal inputs
+ * and hand-calculated outputs, independent of std::rand() state
+ * @returns none
+ */
+void test_random_injected() {
+    // smallest valid input: a == b gives a
+    assert(_random(0, 0, fixed_99) == 0);
+    // ordinary input (-10, 10): (10 - -10) * 25 / 100 + -10 = -5
+    assert(_random(-10, 10, fixed_25) == -5);
+    assert(_random(-10, 10, fixed_125) == -5);  // only r % 100 is used
+    assert(_random(-10, 10, fixed_0) == -10);   // lowest value is a
+    // highest value is 20 * 99 / 100 - 10 = 9.8, so b = 10 is never returned
+    assert(std::abs(_random(-10, 10, fixed_99) - 9.8) < 1e-9);
+    assert(_random(0, 1, fixed_99) == 0.99);
+
+    // same fixture twice, then after another valid input: always -5
+    const double run1 = _random(-10, 10, fixed_25);
+    const double run2 = _random(-10, 10, fixed_25);
+    _random(0, 1, fixed_99);
+    const double run3 = _random(-10, 10, fixed_25);
+    assert(run1 == -5 && run2 == -5 && run3 == -5);
+
+    // an injected source leaves the std::rand() sequence untouched
+    std::srand(7);
+    const int next = std::rand();
+    std::srand(7);
+    _random(-10, 10, fixed_25);
+    assert(std::rand() == next);
+
+    std::cout << "_random(0, 0, r=99) = " << _random(0, 0, fixed_99) << "\n"
+              << "_random(-10, 10, r=25) = " << _random(-10, 10, fixed_25)
+              << "\n"
+              << "_random(-10, 10, r=125) = " << _random(-10, 10, fixed_125)
+              << "\n"
+              << "_random(-10, 10, r=0) = " << _random(-10, 10, fixed_0)
+              << "\n"
+              << "_random(-10, 10, r=99) = " << _random(-10, 10, fixed_99)
+              << "\n"
+              << "_random(0, 1, r=99) = " << _random(0, 1, fixed_99) << "\n";
+}
+
 /** Main function */
 int main() {
 #ifdef _OPENMP
@@ -585,6 +671,9 @@ int main() {
 #else
     std::cout << "NOT using OpenMP based parallelization\n";
 #endif
+
+    test_random();  // run before the clock-based seed below
+    test_random_injected();
 
     std::srand(std::time(nullptr));
 
