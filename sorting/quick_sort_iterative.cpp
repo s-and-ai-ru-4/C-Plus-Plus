@@ -23,12 +23,16 @@
  */
 namespace sorting {
 /**
- * @brief The partition function sorts the array from
- * start to end and uses the last element as the pivot.
- * @param arr the array to be sorted
- * @param start starting index
- * @param end ending index
- * @return int next index of the pivot
+ * @brief Lomuto partition helper: partitions `arr[start..end]` around the
+ * pivot `arr[end]` so elements `<= pivot` precede the returned pivot index
+ * and elements `> pivot` follow it.
+ * @details Complexity: Theta(n) time and O(1) auxiliary space where
+ * `n = end - start + 1` (the loop performs exactly `n - 1` comparisons and
+ * between `1` and `n` swaps, regardless of input order).
+ * @param arr the array to be partitioned (mutated in place)
+ * @param start starting index (inclusive)
+ * @param end ending index (inclusive, `start <= end`)
+ * @return int final index of the pivot (`start <= p <= end`)
  */
 int partition(std::vector<int> &arr, int start, int end)
 {
@@ -118,6 +122,25 @@ void tests()
     std::cout<<"After: \n";
     for(auto x : case2) std::cout<<x<<",";
     std::cout<<"\n";
+
+    // TEST 3 - partition() contract regressions on fixtures
+    auto check_partition = [](std::vector<int> v, int expected_p,
+                              int expected_pivot_val) {
+        int p = sorting::partition(v, 0, static_cast<int>(v.size()) - 1);
+        assert(p == expected_p);
+        assert(v[p] == expected_pivot_val);
+        for (int i = 0; i < p; ++i) {
+            assert(v[i] <= v[p]);
+        }
+        for (std::size_t i = static_cast<std::size_t>(p) + 1; i < v.size(); ++i) {
+            assert(v[i] > v[p]);
+        }
+    };
+    check_partition({3, 1, 2}, 1, 2);
+    check_partition({2, 2, 1}, 0, 1);
+    check_partition({1, 2, 3}, 2, 3);
+    check_partition({3, 2, 1}, 0, 1);
+    check_partition({42}, 0, 42);
 }
 
 
