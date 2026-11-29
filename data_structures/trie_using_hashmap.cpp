@@ -13,6 +13,8 @@
 #include <cassert>        /// for assert
 #include <iostream>       /// for IO operations
 #include <memory>         /// for std::shared_ptr
+#include <random>         /// for std::mt19937
+#include <set>            /// for std::set
 #include <stack>          /// for std::stack
 #include <unordered_map>  /// for std::unordered_map
 #include <vector>         /// for std::vector
@@ -35,6 +37,13 @@ namespace trie_using_hashmap {
  * for all the characters of char16_t(UTF-16)type with methods to insert,
  * delete, search, start with and to recommend words based on a given
  * prefix.
+ * @details
+ * Invariants:
+ * - Whole-word queries (`search(w)`) and prefix queries (`startwith(p)`) stay
+ *   distinct: `startwith(p)` is `true` for any prefix `p` of an inserted word,
+ *   while `search(p)` is `true` only if `p` itself was inserted as a full word.
+ * - `insert(w)` is monotonic and idempotent: inserting a new or repeated word
+ *   never removes or unmarks any previously inserted word.
  */
 class Trie {
  private:
@@ -336,10 +345,70 @@ static void test() {
 }
 
 /**
+ * @brief Invariant-based tests for whole-word vs prefix distinction and
+ * insert monotonicity across a fixed fixture and 120 seeded random cases.
+ * @returns void
+ */
+static void test_invariants() {
+    data_structures::trie_using_hashmap::Trie trie;
+    trie.insert("car");
+    trie.insert("cat");
+    trie.insert("dog");
+
+    assert(trie.search("car"));
+    assert(trie.search("cat"));
+    assert(trie.search("dog"));
+    assert(trie.startwith("ca"));
+    assert(!trie.search("ca"));
+    assert(trie.startwith("do"));
+    assert(!trie.search("do"));
+    assert(!trie.startwith("z"));
+    assert(!trie.search("z"));
+
+    // Repeated insertion preserves all existing words and prefix distinctions
+    trie.insert("car");
+    assert(trie.search("car"));
+    assert(trie.search("cat"));
+    assert(trie.search("dog"));
+    assert(!trie.search("ca"));
+
+    // 120 bounded random cases over alphabet 'a'..'d' (length 1..6), fixed seed
+    data_structures::trie_using_hashmap::Trie rand_trie;
+    std::set<std::string> inserted;
+    std::set<std::string> prefixes;
+    std::mt19937 rng(2601010230u);
+    std::uniform_int_distribution<int> len_dist(1, 6);
+    std::uniform_int_distribution<int> char_dist(0, 3);
+
+    for (int step = 0; step < 120; ++step) {
+        int len = len_dist(rng);
+        std::string word;
+        for (int k = 0; k < len; ++k) {
+            word.push_back(static_cast<char>('a' + char_dist(rng)));
+        }
+        rand_trie.insert(word);
+        inserted.insert(word);
+        for (std::size_t p = 1; p <= word.size(); ++p) {
+            prefixes.insert(word.substr(0, p));
+        }
+
+        for (const std::string& w : inserted) {
+            assert(rand_trie.search(w));
+            assert(rand_trie.startwith(w));
+        }
+        for (const std::string& p : prefixes) {
+            assert(rand_trie.startwith(p));
+            assert(rand_trie.search(p) == (inserted.count(p) > 0));
+        }
+    }
+}
+
+/**
  * @brief Main function
  * @returns 0 on exit
  */
 int main() {
     test();  // run self-test implementaions
+    test_invariants();
     return 0;
 }
