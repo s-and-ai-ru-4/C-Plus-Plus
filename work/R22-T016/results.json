@@ -1,0 +1,136 @@
+{
+  "task": "R22-T016",
+  "source_file": "sorting/comb_sort.cpp",
+  "tool_versions": {
+    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "cmake": "not installed (used CMakeLists.txt flags directly with c++)"
+  },
+  "compile_command": "c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/spirit/.gemini/antigravity/scratch/C-Plus-Plus/sorting/comb_sort.cpp -o <tmp>/comb_sort",
+  "test_count": 13,
+  "native_stdout": "Test 1 passed\nTest 2 Passed\nAll 13 comb_sort tests passed",
+  "find_next_gap_checks": [
+    {
+      "input": 1,
+      "expected": 1,
+      "actual": 1,
+      "status": "pass"
+    },
+    {
+      "input": 2,
+      "expected": 1,
+      "actual": 1,
+      "status": "pass"
+    },
+    {
+      "input": 3,
+      "expected": 2,
+      "actual": 2,
+      "status": "pass"
+    },
+    {
+      "input": 10,
+      "expected": 7,
+      "actual": 7,
+      "status": "pass"
+    },
+    {
+      "input": 13,
+      "expected": 10,
+      "actual": 10,
+      "status": "pass"
+    },
+    {
+      "input": 100,
+      "expected": 76,
+      "actual": 76,
+      "status": "pass"
+    }
+  ],
+  "comb_sort_fixtures": [
+    {
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "actual": [
+        1,
+        2,
+        3
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        2,
+        2,
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        2
+      ],
+      "actual": [
+        1,
+        2,
+        2
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "actual": [
+        1,
+        2,
+        3
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        3,
+        2,
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "actual": [
+        1,
+        2,
+        3
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "actual": [
+        1
+      ],
+      "status": "pass"
+    }
+  ]
+}

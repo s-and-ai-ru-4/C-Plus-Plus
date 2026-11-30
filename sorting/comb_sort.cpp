@@ -18,18 +18,23 @@
 #include <algorithm>
 #include <cassert>
 #include <iostream>
+#include <vector>
 
 /**
  *
  * Find the next gap by shrinking the current gap by shrink factor of 1.3
+ * (approximated by integer ratio 10 / 13) and clamping to at least 1.
  * @param gap current gap
- * @return new gap
+ * @return new gap (clamped to >= 1)
  *
  */
 int FindNextGap(int gap) {
-    gap = (gap * 10) / 13;
+    constexpr int kShrinkNumerator = 10;
+    constexpr int kShrinkDenominator = 13;
+    constexpr int kMinGap = 1;
 
-    return std::max(1, gap);
+    const int shrunk_gap = (gap * kShrinkNumerator) / kShrinkDenominator;
+    return std::max(kMinGap, shrunk_gap);
 }
 
 /** Function to sort array
@@ -71,17 +76,50 @@ void CombSort(int *arr, int l, int r) {
 }
 
 void tests() {
+    /// FindNextGap explicit boundary and shrink-factor checks
+    assert(FindNextGap(1) == 1);
+    assert(FindNextGap(2) == 1);
+    assert(FindNextGap(3) == 2);
+    assert(FindNextGap(10) == 7);
+    assert(FindNextGap(13) == 10);
+    assert(FindNextGap(100) == 76);
+
+    /// Fixture tests for CombSort
+    struct FixtureCase {
+        std::vector<int> input;
+        std::vector<int> expected;
+    };
+    const std::vector<FixtureCase> fixtures = {
+        {{3, 1, 2}, {1, 2, 3}},
+        {{2, 2, 1}, {1, 2, 2}},
+        {{1, 2, 3}, {1, 2, 3}},
+        {{3, 2, 1}, {1, 2, 3}},
+        {{1}, {1}},
+    };
+
+    int total_tests = 6;
+    for (const auto &tc : fixtures) {
+        std::vector<int> actual(tc.input);
+        CombSort(actual.data(), 0, static_cast<int>(actual.size()));
+        assert(actual == tc.expected);
+        ++total_tests;
+    }
+
     /// Test 1
     int arr1[10] = {34, 56, 6, 23, 76, 34, 76, 343, 4, 76};
     CombSort(arr1, 0, 10);
     assert(std::is_sorted(arr1, arr1 + 10));
+    ++total_tests;
     std::cout << "Test 1 passed\n";
 
     /// Test 2
     int arr2[8] = {-6, 56, -45, 56, 0, -1, 8, 8};
     CombSort(arr2, 0, 8);
     assert(std::is_sorted(arr2, arr2 + 8));
+    ++total_tests;
     std::cout << "Test 2 Passed\n";
+
+    std::cout << "All " << total_tests << " comb_sort tests passed\n";
 }
 
 /** Main function */
@@ -89,9 +127,11 @@ int main() {
     /// Running predefined tests
     tests();
 
-    /// For user interaction
-    int n;
-    std::cin >> n;
+    /// For user interaction (skip if no interactive stdin is provided)
+    int n = 0;
+    if (!(std::cin >> n) || n <= 0) {
+        return 0;
+    }
     int *arr = new int[n];
     for (int i = 0; i < n; ++i) std::cin >> arr[i];
     CombSort(arr, 0, n);
