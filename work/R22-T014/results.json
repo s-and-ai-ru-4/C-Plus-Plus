@@ -1,0 +1,133 @@
+{
+  "task": "R22-T014",
+  "source_file": "sorting/wiggle_sort.cpp",
+  "tool_versions": {
+    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "cmake": "not installed (used CMakeLists.txt flags directly with c++)"
+  },
+  "compile_command": "c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/spirit/.gemini/antigravity/scratch/C-Plus-Plus/sorting/wiggle_sort.cpp -o <tmp>/wiggle_sort",
+  "test_count": 127,
+  "native_stdout": "Sorted elements are as follows: [2, 1, 3]\nAll 127 wiggleSort tests passed",
+  "fixtures": [
+    {
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "expected": [
+        3,
+        1,
+        2
+      ],
+      "actual": [
+        3,
+        1,
+        2
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        2,
+        2,
+        1
+      ],
+      "expected": [
+        2,
+        1,
+        2
+      ],
+      "actual": [
+        2,
+        1,
+        2
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2,
+        1,
+        3
+      ],
+      "actual": [
+        2,
+        1,
+        3
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        3,
+        2,
+        1
+      ],
+      "expected": [
+        3,
+        1,
+        2
+      ],
+      "actual": [
+        3,
+        1,
+        2
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "actual": [
+        1
+      ],
+      "status": "pass"
+    },
+    {
+      "input": [
+        1,
+        2
+      ],
+      "expected": [
+        2,
+        1
+      ],
+      "actual": [
+        2,
+        1
+      ],
+      "status": "pass"
+    }
+  ],
+  "property_tests": {
+    "seed": 20260401,
+    "count": 120,
+    "size_range": [
+      1,
+      50
+    ],
+    "value_range": [
+      -50,
+      50
+    ],
+    "float_sanity_cases": 1,
+    "status": "pass"
+  },
+  "negative_mutation_check": {
+    "description": "Removed std::swap(out[i], out[i + 1]) in temporary copy",
+    "expected_nonzero_exit": true,
+    "actual_returncode": -6,
+    "stderr": "Assertion failed: (result == tc.expected), function test, file wiggle_sort_broken.cpp, line 164."
+  }
+}
