@@ -1,0 +1,41 @@
+{
+  "task": "R22-T017",
+  "source_file": "others/fast_integer_input.cpp",
+  "tool_versions": {
+    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "cmake": "not installed (used CMakeLists.txt flags directly with c++)"
+  },
+  "compile_command": "c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/spirit/.gemini/antigravity/scratch/C-Plus-Plus/others/fast_integer_input.cpp -o <tmp>/fast_integer_input",
+  "test_count": 6,
+  "preconditions_by_source_line": {
+    "non_null_output_pointer": "line 28/32: fastinput(int *number) dereferences *number = 0",
+    "optional_negative_sign": "line 36: if (c == '-') sets negative = true and reads next char",
+    "ascii_digit_loop": "line 46: for (; (c > 47 && c < 58); c = std::getchar())",
+    "sign_application": "line 51: if (negative) *(number) *= -1"
+  },
+  "in_binary_stdout": "All 3 fastinput tests passed",
+  "cli_worked_examples": [
+    {
+      "kind": "smallest_valid",
+      "input": "0\n",
+      "expected": "0",
+      "actual": "0",
+      "status": "pass"
+    },
+    {
+      "kind": "ordinary_negative",
+      "input": "-42\n",
+      "expected": "-42",
+      "actual": "-42",
+      "status": "pass"
+    },
+    {
+      "kind": "ordinary_positive",
+      "input": "123\n",
+      "expected": "123",
+      "actual": "123",
+      "status": "pass"
+    }
+  ]
+}
