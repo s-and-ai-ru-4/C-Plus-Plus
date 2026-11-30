@@ -201,6 +201,38 @@ void test3() {
     std::cout << "passed\n";
 }
 
+/**
+ * @brief Test the degenerate-interval fallback branch at lines 42-45 of
+ * get_minima, then verify a subsequent valid call still succeeds.
+ *
+ * When `lim_a <= lim_b` and `std::abs(lim_a - lim_b) <= EPSILON` (e.g.
+ * `lim_a = 3.0, lim_b = 3.0`), `get_minima` returns `lim_a` immediately
+ * without evaluating `f` or mutating caller state.
+ */
+void test_degenerate_range_fallback() {
+    int eval_count = 0;
+    std::function<double(double)> f = [&eval_count](double x) {
+        ++eval_count;
+        return (x - 5.0) * (x - 5.0) + 1.0;
+    };
+
+    const double lim_a = 3.0;
+    const double lim_b = 3.0;
+    std::cout << "Test degenerate range.... ";
+    const double fallback = get_minima(f, lim_a, lim_b);
+    assert(fallback == lim_a);
+    assert(eval_count == 0);  // early return at lines 42-45 before evaluating f
+    assert(lim_a == 3.0 && lim_b == 3.0);
+    std::cout << "passed\n";
+
+    // Neighboring supported input: f(x) = (x - 5)^2 + 1 on [0, 10] -> minima 5
+    std::cout << "Test neighbor after fallback.... ";
+    const double minima = get_minima(f, 0.0, 10.0);
+    assert(eval_count > 0);
+    assert(std::abs(minima - 5.0) < EPSILON);
+    std::cout << minima << "...passed\n";
+}
+
 /** Main function */
 int main() {
     std::cout.precision(18);
@@ -211,6 +243,9 @@ int main() {
     test1();
     test2();
     test3();
+    test_degenerate_range_fallback();
+
+    std::cout << "All 5 brent_method_extrema tests passed\n";
 
     return 0;
 }

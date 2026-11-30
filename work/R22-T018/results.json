@@ -1,0 +1,55 @@
+{
+  "task": "R22-T018",
+  "source_file": "numerical_methods/brent_method_extrema.cpp",
+  "tool_versions": {
+    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "cmake": "not installed (used CMakeLists.txt flags directly with c++)"
+  },
+  "compile_command": "c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/spirit/.gemini/antigravity/scratch/C-Plus-Plus/numerical_methods/brent_method_extrema.cpp -o <tmp>/brent_method_extrema",
+  "test_count": 5,
+  "tested_failure_branch": {
+    "source_lines": "42-45",
+    "condition": "else if (std::abs(lim_a - lim_b) <= EPSILON)",
+    "input": {
+      "f": "(x - 5)^2 + 1",
+      "lim_a": 3.0,
+      "lim_b": 3.0
+    },
+    "expected": {
+      "return_value": 3.0,
+      "eval_count": 0
+    },
+    "stderr": "Search range must be greater than 1.49012e-08"
+  },
+  "anchors_and_neighbor": [
+    {
+      "test": "test1",
+      "input": "f(x)=(x-2)^2 on [-1, 5]",
+      "expected": 2.0,
+      "tolerance": "EPSILON",
+      "status": "pass"
+    },
+    {
+      "test": "test2",
+      "input": "f(x)=-x^(1/x) on [-2, 5]",
+      "expected": "M_E",
+      "tolerance": "EPSILON",
+      "status": "pass"
+    },
+    {
+      "test": "test3",
+      "input": "f(x)=cos(x) on [-4, 12]",
+      "expected": "M_PI",
+      "tolerance": "EPSILON",
+      "status": "pass"
+    },
+    {
+      "test": "test_degenerate_range_fallback",
+      "input": "f(x)=(x-5)^2+1 on [3, 3] then [0, 10]",
+      "expected": "3.0 (fallback) then 5.0 (valid)",
+      "status": "pass"
+    }
+  ],
+  "native_stdout": "Computations performed with machine epsilon: 1.49011611938476562e-08\nTest 1....  (iters: 6) 2...passed\nTest 2....  (iters: 16) 2.71828183088407815 (2.71828182845904509)...passed\nTest 3....  (iters: 11) 3.14159265359155837 (3.14159265358979312)...passed\nTest degenerate range.... passed\nTest neighbor after fallback....  (iters: 6) 5...passed\nAll 5 brent_method_extrema tests passed"
+}
