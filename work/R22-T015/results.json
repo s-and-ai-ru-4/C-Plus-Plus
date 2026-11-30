@@ -1,0 +1,61 @@
+{
+  "task": "R22-T015",
+  "source_file": "data_structures/doubly_linked_list.cpp",
+  "tool_versions": {
+    "cxx": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "cmake": "not installed (used CMakeLists.txt flags directly with c++)"
+  },
+  "compile_command": "c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/spirit/.gemini/antigravity/scratch/C-Plus-Plus/data_structures/doubly_linked_list.cpp -o <tmp>/doubly_linked_list",
+  "test_count": 4,
+  "external_dependencies_controlled": [
+    "Moved global `node *start` into `double_linked_list` instance state with destructor cleanup",
+    "Injected `std::ostream &out = std::cout` on `search`, `show`, `reverseShow`"
+  ],
+  "checks": [
+    {
+      "name": "smallest_supported_list",
+      "input": [
+        1
+      ],
+      "expected_links": "prev=null, next=null",
+      "status": "pass"
+    },
+    {
+      "name": "three_node_fixture_run1",
+      "input": [
+        10,
+        20,
+        30
+      ],
+      "expected_links": "A<->B<->C",
+      "status": "pass"
+    },
+    {
+      "name": "three_node_fixture_run2",
+      "input": [
+        10,
+        20,
+        30
+      ],
+      "expected_links": "A<->B<->C",
+      "status": "pass"
+    },
+    {
+      "name": "three_node_fixture_after_prior_list",
+      "input": [
+        99,
+        88,
+        77
+      ],
+      "then_input": [
+        10,
+        20,
+        30
+      ],
+      "expected_links": "A<->B<->C",
+      "status": "pass"
+    }
+  ],
+  "native_stdout": "All 4 doubly_linked_list tests passed\n\n1. Insert\n2. Delete\n3. Search\n4. Forward print\n5. Reverse print\n\nEnter you choice :"
+}
