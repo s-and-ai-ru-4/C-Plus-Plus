@@ -142,22 +142,61 @@ void update(std::vector<int64_t> *segtree, std::vector<int64_t> *lazy,
 /**
  * @brief   Self-test implementation
  *
+ * ConsTree is a pure function: it reads arr and writes segtree; it has no
+ * global state, no randomness, no I/O, and no network dependency.
+ * Repeatability is therefore guaranteed by construction, but the tests below
+ * make it explicit by running the same fixture twice in fresh isolated state
+ * and by verifying that one run cannot alter a later independent run.
+ *
  * @returns void
  */
 static void test() {
     auto max = static_cast<int64_t>(2 * pow(2, ceil(log2(7))) - 1);
     assert(max == 15);
 
-    std::vector<int64_t> arr{1, 2, 3, 4, 5, 6, 7}, lazy(max), segtree(max);
-    ConsTree(arr, &segtree, 0, 7 - 1, 0);
+    // ── Fixture run 1 (fresh state) ─────────────────────────────────────────
+    {
+        std::vector<int64_t> arr{1, 2, 3, 4, 5, 6, 7}, lazy(max), segtree(max);
+        ConsTree(arr, &segtree, 0, 7 - 1, 0);
 
-    assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 3 + 4 + 5 + 6);
+        assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 3 + 4 + 5 + 6);
 
-    update(&segtree, &lazy, 2, 4, 1, 0, 7 - 1, 0);
-    assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 4 + 5 + 6 + 6);
+        update(&segtree, &lazy, 2, 4, 1, 0, 7 - 1, 0);
+        assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 4 + 5 + 6 + 6);
 
-    update(&segtree, &lazy, 0, 6, -2, 0, 7 - 1, 0);
-    assert(query(&segtree, &lazy, 0, 4, 0, 7 - 1, 0) == -1 + 0 + 2 + 3 + 4);
+        update(&segtree, &lazy, 0, 6, -2, 0, 7 - 1, 0);
+        assert(query(&segtree, &lazy, 0, 4, 0, 7 - 1, 0) == -1 + 0 + 2 + 3 + 4);
+    }
+
+    // ── Fixture run 2 (repeatability: identical fresh state, same results) ──
+    {
+        std::vector<int64_t> arr{1, 2, 3, 4, 5, 6, 7}, lazy(max), segtree(max);
+        ConsTree(arr, &segtree, 0, 7 - 1, 0);
+
+        assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 3 + 4 + 5 + 6);
+
+        update(&segtree, &lazy, 2, 4, 1, 0, 7 - 1, 0);
+        assert(query(&segtree, &lazy, 1, 5, 0, 7 - 1, 0) == 2 + 4 + 5 + 6 + 6);
+
+        update(&segtree, &lazy, 0, 6, -2, 0, 7 - 1, 0);
+        assert(query(&segtree, &lazy, 0, 4, 0, 7 - 1, 0) == -1 + 0 + 2 + 3 + 4);
+    }
+
+    // ── Input isolation: different input after run 1 does not bleed through ─
+    // Neighbouring input: arr = {2, 4, 6, 8}, n=4
+    // query(0,3) = 2+4+6+8 = 20  (derived independently)
+    // update(1,2,+1): arr becomes {2,5,7,8}, query(0,3) = 22
+    {
+        auto max4 = static_cast<int64_t>(2 * pow(2, ceil(log2(4))) - 1);
+        assert(max4 == 7);
+        std::vector<int64_t> arr{2, 4, 6, 8}, lazy(max4), segtree(max4);
+        ConsTree(arr, &segtree, 0, 4 - 1, 0);
+
+        assert(query(&segtree, &lazy, 0, 3, 0, 4 - 1, 0) == 20);
+
+        update(&segtree, &lazy, 1, 2, 1, 0, 4 - 1, 0);
+        assert(query(&segtree, &lazy, 0, 3, 0, 4 - 1, 0) == 22);
+    }
 }
 
 /**
