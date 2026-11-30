@@ -260,7 +260,7 @@ void tests(){
 	     g1.addEdge(0,1);
 	     g1.addEdge(1,4);
 
-	     int expected_res1 = 0; // for the above sample data, this is the expected output
+	     int expected_res1 = 1; // for the above sample data, this is the expected output
 	     int res1 = g1.hopcroftKarpAlgorithm();
 
 	     assert(res1 == expected_res1); // assert check to ensure that the algorithm executed correctly for test 1
@@ -276,7 +276,7 @@ void tests(){
 	     g2.addEdge(4,3);
              g2.addEdge(4,2);
 	
-	     int expected_res2 = 0; // for the above sample data, this is the expected output
+	     int expected_res2 = 4; // for the above sample data, this is the expected output
 	     int res2 = g2.hopcroftKarpAlgorithm();
 
 	     assert(res2 == expected_res2); // assert check to ensure that the algorithm executed correctly for test 2
@@ -290,7 +290,7 @@ void tests(){
 	     g3.addEdge(1,5);
 	     g3.addEdge(5,0);
 
-	     int expected_res3 = 0; // for the above sample data, this is the expected output
+	     int expected_res3 = 2; // for the above sample data, this is the expected output
 	     int res3 = g3.hopcroftKarpAlgorithm();
 
 	     assert(res3 == expected_res3); // assert check to ensure that the algorithm executed correctly for test 3
