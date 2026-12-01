@@ -55,6 +55,7 @@ struct Node {
  * @param start The head of the linked list
  * @returns void
  */
+// Protected condition: traversal terminates, visits each node once, preserves links.
 void printLinkedList(Node *start) {
     while (start != nullptr) {
         std::cout << "->" << start->data;
