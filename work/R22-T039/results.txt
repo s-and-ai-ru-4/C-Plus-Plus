@@ -1,0 +1,28 @@
+Compiler: Apple clang version 21.0.0 (clang-2100.4.1.1)
+Python: Python 3.14.7
+CMake: unavailable
+Build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla -O2 /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/sorting/dnf_sort.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t039-lyg_mkob/dnf_sort
+Build exit code: 0
+Build stderr: (empty)
+Regression exit code: 0
+Regression stdout: Test 1... passed
+Test 2... passed
+Test 3... passed
+Test 4... passed
+Test 5... valid-domain fixtures passed
+Regression fixtures (expected == actual): [2,0,1]->[0,1,2]; 
+[2,2,1]->[1,2,2]; [0,1,2]->[0,1,2]; [2,1,0]->[0,1,2]; [1]->[1].
+The issue's generic [3,1,2] fixture is outside dnfSort's documented 
+{0,1,2} value domain, so checks use valid DNF inputs.
+Input [2,0,1] is also asserted unchanged.
+Benchmark: fixed mt19937 seed 20261201; values restricted to {0,1,2};
+fresh input per repetition; 5 repetitions per size; n=1,000, 100,000, 1,000,000.
+Input generation, expected sorting, correctness checks, compilation, and 
+process startup are outside each timed dnfSort call. No timing threshold is used.
+Benchmark structure check: PASS
+Benchmark output:
+seed=20261201 repetitions=5
+size=1000 median_ms=0.006 min_ms=0.005 max_ms=0.015 verified=5/5
+size=100000 median_ms=0.866 min_ms=0.591 max_ms=1.070 verified=5/5
+size=1000000 median_ms=4.155 min_ms=3.719 max_ms=6.024 verified=5/5
+Each repetition asserts actual == std::sort(input) and input == original.
