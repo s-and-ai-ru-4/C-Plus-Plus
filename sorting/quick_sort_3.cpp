@@ -114,6 +114,16 @@ void quicksort(std::vector<T> *arr, int32_t low, int32_t high) {
  * @param [in] low lower limit of window to partition
  * @param [in] high upper limit of window to partition
  * @returns sorted array vector
+ * @par Example
+ * @code{.cpp}
+ * std::vector<int> values{3, 1, 2};
+ * const auto sorted = sorting::quicksort(values, 0, 2);
+ * assert((sorted == std::vector<int>{1, 2, 3}));
+ * @endcode
+ * For `[3, 1, 2]`, the last value `2` is the pivot. The partition pass moves
+ * `3` to the right, then places `1` before the pivot, leaving
+ * `[1, 2, 3]` with partition bounds `i = 0` and `j = 2`. Both recursive ranges
+ * contain one element, so the returned vector is `[1, 2, 3]`.
  */
 template <typename T>
 std::vector<T> quicksort(std::vector<T> arr, int32_t low, int32_t high) {
@@ -180,9 +190,41 @@ static void test_double() {
     }
 }
 
+/** Test deterministic examples used by the partition3 documentation. */
+static void test_partition3_examples() {
+    const auto sort_values = [](const std::vector<int> &input) {
+        const std::vector<int> original = input;
+        const std::vector<int> result = sorting::quicksort(
+            input, 0, static_cast<int32_t>(input.size()) - 1);
+        assert(input == original);
+        return result;
+    };
+
+    const std::vector<int> example = {3, 1, 2};
+    const std::vector<int> example_expected = {1, 2, 3};
+    std::vector<int> partition_state = example;
+    int32_t partition_i = -1;
+    int32_t partition_j = -1;
+    sorting::partition3(&partition_state, 0, 2, &partition_i, &partition_j);
+    assert(partition_state == example_expected);
+    assert(partition_i == 0 && partition_j == 2);
+
+    const std::vector<int> example_result = sort_values(example);
+    assert(example_result == example_expected);
+    std::cout << "partition3 example: input=[3, 1, 2]; pivot=2; after partition=["
+              << partition_state << "]; output=[" << example_result << "]\n";
+
+    assert(sort_values({2, 2, 1}) == std::vector<int>({1, 2, 2}));
+    assert(sort_values({1, 2, 3}) == std::vector<int>({1, 2, 3}));
+    assert(sort_values({3, 2, 1}) == std::vector<int>({1, 2, 3}));
+    assert(sort_values({7}) == std::vector<int>({7}));
+    assert(sort_values({}) == std::vector<int>());
+}
+
 /** Driver program for above functions */
 int main() {
     std::srand(std::time(nullptr));
+    test_partition3_examples();
     test_int();
     test_double();
     return 0;

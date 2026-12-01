@@ -1,0 +1,59 @@
+Compiler: Apple clang version 21.0.0 (clang-2100.4.1.1)
+Python: Python 3.14.7
+CMake: unavailable
+Build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/sorting/quick_sort_3.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t037-ixh1uy_k/quick_sort_3
+Build exit code: 0
+Build stderr: (empty)
+Program exit code: 0
+Documented output marker: PASS
+Program stdout: partition3 example: input=[3, 1, 2]; pivot=2; after partition=[1, 2, 3]; output=[1, 2, 3]
+
+Testing integer type arrays
+Test 1	 Array size:425	 	 Passed
+Test 2	 Array size:232	 	 Passed
+Test 3	 Array size:222	 	 Passed
+Test 4	 Array size:250	 	 Passed
+Test 5	 Array size:395	 	 Passed
+Test 6	 Array size:83	 	 Passed
+Test 7	 Array size:416	 	 Passed
+Test 8	 Array size:440	 	 Passed
+Test 9	 Array size:131	 	 Passed
+Test 10	 Array size:47	 	 Passed
+Test 11	 Array size:328	 	 Passed
+Test 12	 Array size:112	 	 Passed
+Test 13	 Array size:93	 	 Passed
+Test 14	 Array size:49	 	 Passed
+Test 15	 Array size:366	 	 Passed
+Test 16	 Array size:178	 	 Passed
+Test 17	 Array size:261	 	 Passed
+Test 18	 Array size:411	 	 Passed
+Test 19	 Array size:20	 	 Passed
+Test 20	 Array size:97	 	 Passed
+
+Testing Double type arrays
+Test 1	 Array size:52	 	 Passed
+Test 2	 Array size:69	 	 Passed
+Test 3	 Array size:187	 	 Passed
+Test 4	 Array size:247	 	 Passed
+Test 5	 Array size:85	 	 Passed
+Test 6	 Array size:227	 	 Passed
+Test 7	 Array size:137	 	 Passed
+Test 8	 Array size:146	 	 Passed
+Test 9	 Array size:153	 	 Passed
+Test 10	 Array size:122	 	 Passed
+Test 11	 Array size:291	 	 Passed
+Test 12	 Array size:131	 	 Passed
+Test 13	 Array size:147	 	 Passed
+Test 14	 Array size:152	 	 Passed
+Test 15	 Array size:409	 	 Passed
+Test 16	 Array size:183	 	 Passed
+Test 17	 Array size:248	 	 Passed
+Test 18	 Array size:12	 	 Sorted Array is:
+	-1.65, -1.18, -0.46, -0.2, 0.67, 0.69, 0.92, 1.05, 1.07, 1.12, 1.25, 2.2
+	 Passed
+Test 19	 Array size:434	 	 Passed
+Test 20	 Array size:180	 	 Passed
+Deterministic fixtures: [3,1,2]->[1,2,3]; [2,2,1]->[1,2,2]; 
+[1,2,3]->[1,2,3]; [3,2,1]->[1,2,3]; [7]->[7]; []->[].
+Assertions: 14 for partition bounds/state, deterministic outputs, and 
+input preservation; 40 assertions in the existing randomized checks; 54 total.
