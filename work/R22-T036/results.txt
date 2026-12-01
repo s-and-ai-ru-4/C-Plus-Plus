@@ -1,0 +1,15 @@
+Compiler: Apple clang version 21.0.0 (clang-2100.4.1.1)
+Python: Python 3.14.7
+CMake: unavailable
+Build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/math/check_factorial.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t036-8_5pukg5/check_factorial
+Build exit code: 0
+Build stderr: (empty)
+Program exit code: 0
+Program stdout: All tests have successfully passed!
+Fixture checks (candidate -> expected is_factorial result):
+  0 -> false (outside the documented positive-integer domain)
+  1 -> true
+  2 -> true
+  5 -> false
+  120 -> true
+Assertions passed: 9 (including the pre-existing regression cases).

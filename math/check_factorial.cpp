@@ -25,27 +25,29 @@ namespace math {
  * @return true if number is a factorial returns true
  * @return false if number is not a factorial
  */
-bool is_factorial(uint64_t n) {
-    if (n <= 0) {  // factorial numbers are only ever positive Integers
+bool is_factorial(uint64_t candidate) {
+    if (candidate == 0) {  // factorial numbers are only ever positive Integers
         return false;
     }
+
+    uint64_t remaining = candidate;
 
     /*!
      * this loop is basically a reverse factorial calculation, where instead
      * of multiplying we are dividing. We start at i = 2 since i = 1 has
      * no impact division wise
      */
-    int i = 2;
-    while (n % i == 0) {
-        n = n / i;
-        i++;
+    uint64_t next_factor = 2;
+    while (remaining % next_factor == 0) {
+        remaining /= next_factor;
+        next_factor++;
     }
 
     /*!
      * if n was the sum of a factorial then it should be divided until it
      * becomes 1
      */
-    return (n == 1);
+    return remaining == 1;
 }
 }  // namespace math
 
@@ -58,6 +60,9 @@ static void tests() {
     assert(math::is_factorial(720) == true);
     assert(math::is_factorial(0) == false);
     assert(math::is_factorial(1) == true);
+    assert(math::is_factorial(2) == true);
+    assert(math::is_factorial(5) == false);
+    assert(math::is_factorial(120) == true);
     assert(math::is_factorial(479001600) == true);
     assert(math::is_factorial(-24) == false);
 
