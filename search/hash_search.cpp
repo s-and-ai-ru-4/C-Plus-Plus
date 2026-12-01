@@ -42,6 +42,11 @@ node hashtab[HASHMAX];  ///< array of nodes
  * \param [in] key to hash
  * \returns hash value for `key`
  */
+/**
+ * Hash function using division method.
+ * Supported boundary: HASHMAX = 5, so the result is in [0, 4].
+ * Smallest valid input: key = 0 -> 0; ordinary input: key = 7 -> 2.
+ */
 int h(int key) { return key % HASHMAX; }
 
 /**
