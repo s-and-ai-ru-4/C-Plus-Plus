@@ -40,6 +40,7 @@ class MinHeap {
     void decreaseKey(int i, int new_val);
 
     /** Returns the minimum key (key at root) from min heap */
+    // Failure/empty-result: getMin on empty heap reads harr[0] (undefined); callers must ensure heap_size > 0.
     int getMin() { return harr[0]; }
 
     /** Deletes a key stored at index i */
