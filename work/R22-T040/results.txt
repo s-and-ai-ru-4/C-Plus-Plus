@@ -1,0 +1,45 @@
+Compiler: Apple clang version 21.0.0 (clang-2100.4.1.1)
+Python: Python 3.14.7
+CMake: unavailable
+Original build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla -I /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/data_structures/cll /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/data_structures/cll/cll.cpp /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/data_structures/cll/main_cll.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t040-jgmijs4h/cll_tests
+Original build exit code: 0
+Original build stderr: (empty)
+Original test exit code: 0
+Original test marker: PASS
+Mutant build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla -I /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/data_structures/cll /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t040-jgmijs4h/cll_mutated.cpp /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/data_structures/cll/main_cll.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t040-jgmijs4h/cll_mutated_tests
+Mutant build exit code: 0
+Mutant test exit code: -6
+Named assertion killed mutant: PASS
+Mutation: data_structures/cll/cll.cpp line 89, final absent-item return false -> true.
+Preconditions: line 84 establishes the circular traversal bound; line 89 
+is the missing-item result. Inputs: one-node [7] and three-node [4,9,2].
+Expected display: one node 'CLL list: 7 -> 7 / Total element: 1'; 
+three nodes 'CLL list: 4 -> 9 -> 2 -> 4 / Total element: 3'.
+Equivalent fresh three-node lists matched; absent lookups preserved size, 
+shape, ordering, and display output. Focused assertions: 11.
+Original stdout: CLL regression checks passed
+----------- Test construct -----------
+List is empty !
+----------- Test insert front -----------
+After insert 5 at front: 
+CLL list: 5 -> 5
+Total element: 1
+After insert 10 3 7 at front: 
+CLL list: 7 -> 3 -> 10 -> 5 -> 7
+Total element: 4
+----------- Test insert tail -----------
+After insert 18 19 20 at tail: 
+CLL list: 7 -> 3 -> 10 -> 5 -> 18 -> 19 -> 20 -> 7
+Total element: 7
+----------- Test find item -----------
+PASS
+PASS
+----------- Test * operator -----------
+Value at *list1: 7
+----------- Test ++ operator -----------
+CLL list: 7 -> 3 -> 10 -> 5 -> 18 -> 19 -> 20 -> 7
+Total element: 7
+After ++list1: 
+CLL list: 3 -> 10 -> 5 -> 18 -> 19 -> 20 -> 3
+Total element: 6
+Mutant stderr: Assertion failed: (!single.find_item(8) && "find_item must reject an absent value from a one-node list"), function test_missing_item_preserves_list, file main_cll.cpp, line 25.
