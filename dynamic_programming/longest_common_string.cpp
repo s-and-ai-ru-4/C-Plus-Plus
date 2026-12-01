@@ -19,7 +19,7 @@
 /**
  * @brief computes the length of the longest common string created from input
  * strings
- * @details has O(str_a.size()*str_b.size()) time and memory complexity
+ * @details has O(str_a.size()*str_b.size()) time and memory complexity (input sizes m,n)
  * @param string_a first input string
  * @param string_b second input string
  * @returns the length of the longest common string which can be strated from
