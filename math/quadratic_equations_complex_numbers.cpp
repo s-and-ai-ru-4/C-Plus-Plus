@@ -60,6 +60,7 @@ std::array<std::complex<long double>, 2> quadraticEquation(long double a,
     long double discriminant = b * b - 4 * a * c;
     std::array<std::complex<long double>, 2> solutions{0, 0};
 
+    // Reference: discriminant == 0 (equal roots) case; e.g. quadraticEquation(1, -2, 1) -> (1,1).
     if (discriminant == 0) {
         solutions[0] = -b * 0.5 / a;
         solutions[1] = -b * 0.5 / a;
