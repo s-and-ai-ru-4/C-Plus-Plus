@@ -1,0 +1,19 @@
+Compiler: Apple clang version 21.0.0 (clang-2100.4.1.1)
+Python: Python 3.14.7
+CMake: unavailable
+Build command: /usr/bin/c++ -std=c++17 -Wall -Wextra -Wno-register -Werror=vla /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/backtracking/generate_parentheses.cpp -o /var/folders/52/rv0dxn4553s6gh_g1r5n1swh0000gn/T/r22-t038-fud4x6ln/generate_parentheses
+Build exit code: 0
+Build stderr: /Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/backtracking/generate_parentheses.cpp:51:23: warning: comparison of integers of different signs: 'size_type' (aka 'unsigned long') and 'int' [-Wsign-compare]
+   51 |     if ((str.length() == 2 * n) &&
+      |          ~~~~~~~~~~~~ ^  ~~~~~
+/Users/akanshatiwari/Documents/Codex/2026-12-01/https-docs-google-com-spreadsheets-d/work/C-Plus-Plus/backtracking/generate_parentheses.cpp:56:22: warning: comparison of integers of different signs: 'size_type' (aka 'unsigned long') and 'int' [-Wsign-compare]
+   56 |     if (str.length() == 2 * n) {
+      |         ~~~~~~~~~~~~ ^  ~~~~~
+2 warnings generated.
+Program exit code: 0
+Prune-path output marker: PASS
+Program stdout: generate_parentheses prune check: n=2 -> [()(), (())]; after prune n=1 -> [()]
+All tests passed
+Path exercised: generate(2) reaches makeStrings' closed > open guard.
+Expected: generate(2) == [()(), (())]; subsequent generate(1) == [()].
+Assertions: 2 new path/state-reset checks plus 3 existing checks; 5 total.

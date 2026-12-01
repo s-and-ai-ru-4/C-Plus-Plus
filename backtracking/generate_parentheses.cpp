@@ -44,8 +44,9 @@ class generate_parentheses {
 
 void generate_parentheses::makeStrings(std::string str, int n,
                                                      int closed, int open) {
-    if (closed > open)  // We can never have more closed than open
+    if (closed > open) {  // Prune a prefix that closes before it opens.
         return;
+    }
 
     if ((str.length() == 2 * n) &&
         (closed != open)) {  // closed and open must be the same
@@ -103,11 +104,27 @@ static void test() {
     std::cout << "All tests passed\n";
 }
 
+/** Test the invalid-prefix prune and a successful call after it. */
+static void test_prunes_invalid_prefix() {
+    backtracking::generate_parentheses p;
+    const std::vector<std::string> two_pairs = {"()()", "(())"};
+    const std::vector<std::string> one_pair = {"()"};
+
+    // With n=2, recursion first tries a third closing parenthesis at the
+    // `closed > open` guard in makeStrings; that branch must not be returned.
+    assert(p.generate(2) == two_pairs);
+    // A valid call on the same object still succeeds after that pruned branch.
+    assert(p.generate(1) == one_pair);
+    std::cout << "generate_parentheses prune check: n=2 -> [()(), (())]; "
+                 "after prune n=1 -> [()]\n";
+}
+
 /**
  * @brief Main function
  * @returns 0 on exit
  */
 int main() {
+    test_prunes_invalid_prefix();
     test();  // run self-test implementations
     return 0;
 }
